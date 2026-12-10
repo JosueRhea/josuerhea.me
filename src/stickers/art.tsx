@@ -68,8 +68,8 @@ export const Sun = () => {
   })
   return (
     <Svg vb="0 0 130 130" title="Sun">
-      <g fill={C.yellow} {...ink}>{rays}</g>
-      <circle cx="65" cy="65" r="36" fill={C.yellow} {...ink} />
+      <g fill={C.red} {...ink}>{rays}</g>
+      <circle cx="65" cy="65" r="36" fill={C.red} {...ink} />
       <path d="M50 60 q5 -6 10 0 M70 60 q5 -6 10 0" fill="none" {...ink} />
       <path d="M52 74 q13 12 26 0" fill="none" {...ink} />
       <circle cx="48" cy="70" r="3.5" fill={C.olive} />
@@ -99,7 +99,7 @@ export const Hello = () => {
   }).join(' ')
   return (
     <Svg vb="0 0 140 140" title="Hello">
-      <polygon points={pts} fill={C.yellow} {...ink} />
+      <polygon points={pts} fill={C.red} {...ink} />
       <text x="70" y="74" textAnchor="middle" fontFamily="Fraunces Variable, serif" fontSize="30" fill={C.ink}>
         Hello!
       </text>
@@ -122,7 +122,7 @@ export const RoundBadge = ({ text = 'LAS VEGAS · SANTA BÁRBARA · HN · ' }: {
         </text>
       </g>
       <circle cx="70" cy="70" r="24" fill="#fff" />
-      <path d="M70 46 a24 24 0 0 1 0 48z" fill={C.yellow} />
+      <path d="M70 46 a24 24 0 0 1 0 48z" fill={C.red} />
       <circle cx="70" cy="70" r="24" fill="none" stroke={C.ink} strokeWidth={2.5} />
     </Svg>
   )
@@ -135,14 +135,14 @@ export const Coffee = () => (
     <path d="M78 60 C98 58 98 92 78 90" fill="none" stroke="#fff" strokeWidth={3} strokeLinecap="round" />
     <path d="M20 42 H82 V96 C82 108 74 116 62 116 H40 C28 116 20 108 20 96 Z" fill="#fff" {...ink} />
     <ellipse cx="51" cy="42" rx="31" ry="6" fill={C.ink} {...ink} />
-    <circle cx="51" cy="78" r="13" fill={C.yellow} {...ink} strokeWidth={2.5} />
+    <circle cx="51" cy="78" r="13" fill={C.red} {...ink} strokeWidth={2.5} />
     <path d="M51 65 a13 13 0 0 1 0 26z" fill={C.ink} />
   </Svg>
 )
 
 export const Pin = () => (
   <Svg vb="0 0 92 124" title="Map pin">
-    <path d="M46 118 C46 118 8 72 8 46 C8 24 25 8 46 8 C67 8 84 24 84 46 C84 72 46 118 46 118Z" fill={C.yellow} {...ink} />
+    <path d="M46 118 C46 118 8 72 8 46 C8 24 25 8 46 8 C67 8 84 24 84 46 C84 72 46 118 46 118Z" fill={C.red} {...ink} />
     <circle cx="46" cy="46" r="15" fill="#fff" {...ink} />
     <circle cx="46" cy="46" r="5" fill={C.ink} />
   </Svg>
@@ -162,7 +162,7 @@ export const Stamp = ({ big = 'HN', line1 = 'LAS VEGAS · S.B.', line2 = '14.88�
       <rect x="0" y="0" width="112" height="136" fill={C.cream} mask={`url(#m${id})`} />
       <rect x="14" y="14" width="84" height="108" fill={C.khaki} stroke={C.ink} strokeWidth={2} />
       <path d="M14 92 L38 70 L52 82 L72 60 L98 88 V122 H14Z" fill={C.olive} stroke={C.ink} strokeWidth={2} strokeLinejoin="round" />
-      <circle cx="56" cy="50" r="24" fill={C.yellow} stroke={C.ink} strokeWidth={2} />
+      <circle cx="56" cy="50" r="24" fill={C.red} stroke={C.ink} strokeWidth={2} />
       <text x="56" y="61" textAnchor="middle" fontFamily="Fraunces Variable, serif" fontSize="34" fill={C.ink}>
         {big}
       </text>
@@ -186,11 +186,11 @@ export const Plane = () => (
 
 export const Bolt = () => (
   <Svg vb="0 0 84 124" title="Lightning bolt">
-    <path d="M50 4 L8 70 H38 L30 120 L76 46 H46 Z" fill={C.yellow} {...ink} />
+    <path d="M50 4 L8 70 H38 L30 120 L76 46 H46 Z" fill={C.red} {...ink} />
   </Svg>
 )
 
-export const Sparkle = ({ fill = C.yellow }: { fill?: string }) => (
+export const Sparkle = ({ fill = C.red }: { fill?: string }) => (
   <Svg vb="0 0 100 100" title="Sparkle">
     <path d="M50 4 C54 34 66 46 96 50 C66 54 54 66 50 96 C46 66 34 54 4 50 C34 46 46 34 50 4Z" fill={fill} {...ink} />
   </Svg>
@@ -198,7 +198,7 @@ export const Sparkle = ({ fill = C.yellow }: { fill?: string }) => (
 
 export const Mountain = () => (
   <Svg vb="0 0 140 112" title="Mountains">
-    <circle cx="100" cy="32" r="18" fill={C.yellow} {...ink} />
+    <circle cx="100" cy="32" r="18" fill={C.red} {...ink} />
     <path d="M6 102 L50 26 L74 64 L92 42 L134 102 Z" fill={C.olive} {...ink} />
     <path d="M50 26 L61 45 L55 42 L49 49 L43 43 L39 45 Z" fill="#fff" {...ink} strokeWidth={2.5} />
     <path d="M92 42 L100 54 L95 52 L90 57 L85 52 Z" fill="#fff" {...ink} strokeWidth={2.5} />

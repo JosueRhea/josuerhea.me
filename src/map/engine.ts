@@ -24,24 +24,24 @@ const K = {
   grass: '#9cc95c',
   meadow: ['#a8cf62', '#91c158'],
   tuft: '#6cbf44',
-  fields: ['#e6cc6a', '#b9d76c', '#8cc05a', '#e6cc6a', '#b9d76c', '#8cc05a'],
+  fields: ['#a3cc63', '#b9d76c', '#8cc05a', '#a3cc63', '#b9d76c', '#8cc05a'],
   fieldLine: 'rgba(70,96,40,0.35)',
   water: '#3cb4d8',
   waterDeep: '#2a9ce2',
   waterLight: '#a8e8fb',
   waterLine: '#1b6ea8',
   foam: '#ffffff',
-  sand: '#f7df92',
-  sandLine: '#e0b85a',
+  sand: '#ebe6dc',
+  sandLine: '#c9bfae',
   asphalt: '#666b78',
   roadLine: '#33363f',
   lane: '#ffffff',
-  laneYellow: '#ffd23f',
-  street: '#efe0bf',
-  plaza: '#f6e7c6',
-  plazaLine: '#cfae74',
-  soil: '#dcae6a',
-  soilLine: '#a9773a',
+  laneMajor: '#ffffff',
+  street: '#ece8e0',
+  plaza: '#f3f0ea',
+  plazaLine: '#c4b8a6',
+  soil: '#c49a7a',
+  soilLine: '#8f6650',
   hill: '#6fcc55',
   hillShade: '#46a646',
   hillLight: '#a6e97c',
@@ -63,14 +63,14 @@ const K = {
   coffeeLight: '#74cc5c',
   coffeeLine: '#1d5e29',
   cherry: '#ff4733',
-  walls: ['#fff7e2', '#ffd98a', '#a9e2f2', '#ffb79c', '#fff7e2', '#c9f1a2'],
+  walls: ['#fff7e2', '#ffc9bd', '#a9e2f2', '#ffb79c', '#fff7e2', '#c9f1a2'],
   roof: '#ee5b3b',
   roofShade: '#c8432b',
   roofLight: '#ff9466',
   houseLine: '#6a3022',
   door: '#8c4a2a',
   window: '#6fd3f3',
-  gold: '#ffc933',
+  gold: '#fbf7ee',
   shadow: 'rgba(24,96,34,0.3)',
   label: '#1b2f4a',
   labelWater: '#ffffff',
@@ -498,7 +498,7 @@ function buildIsland(ppd: number, dpr: number, groundOnly = false): Island {
     gg.lineWidth = w
     gg.stroke()
     gg.setLineDash(rd.major ? [7 * u, 6 * u] : [5 * u, 7 * u])
-    gg.strokeStyle = rd.major ? K.laneYellow : K.lane
+    gg.strokeStyle = rd.major ? K.laneMajor : K.lane
     gg.lineWidth = 1.4 * u
     gg.stroke()
     gg.setLineDash([])
@@ -1035,7 +1035,7 @@ export class MapEngine {
     if (hnA > 0.01) {
       ctx.beginPath()
       path(detailed ? data.hnFine : data.hnCoarse)
-      ctx.fillStyle = C.yellow
+      ctx.fillStyle = C.red
       ctx.globalAlpha = hnA
       ctx.fill()
       ctx.globalAlpha = 1
@@ -1207,7 +1207,7 @@ export class MapEngine {
     ctx.globalAlpha = a
     ctx.beginPath()
     ctx.arc(loc[0], loc[1], 6, 0, Math.PI * 2)
-    ctx.fillStyle = C.yellow
+    ctx.fillStyle = C.red
     ctx.fill()
     ctx.strokeStyle = C.ink
     ctx.lineWidth = 2

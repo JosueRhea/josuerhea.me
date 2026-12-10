@@ -252,7 +252,7 @@ export class Town3D implements TownLayer {
 
     /* light: warm sun from the upper left, cool sky fill in the shadows */
     scene.add(new THREE.HemisphereLight('#a9c4ff', '#7a9a8c', 0.95))
-    const sun = new THREE.DirectionalLight('#fff0d4', 2.6)
+    const sun = new THREE.DirectionalLight('#fff7f0', 2.6)
     sun.position.set(-24, 34, 16)
     sun.castShadow = true
     const sz = narrow ? 2048 : 4096
@@ -371,9 +371,9 @@ export class Town3D implements TownLayer {
     ])!
     const trunk = new THREE.CylinderGeometry(0.08, 0.12, 1, 7).translate(0, 0.5, 0)
 
-    // mostly greens, with the odd flowering tree: flamboyán red, guayacán yellow, a pink one
+    // mostly greens, with the odd flowering tree: flamboyán red, a pink one
     const greens = ['#4fa04a', '#3f9446', '#62b14c', '#78bb4a', '#4a9a52', '#58a84a']
-    const tones = [...greens, ...greens, ...greens, ...greens, ...greens, ...greens, '#e8573a', '#f2c13a']
+    const tones = [...greens, ...greens, ...greens, ...greens, ...greens, ...greens, '#e8573a', '#ef8fb1']
     const pineTones = ['#2a8058', '#24724f', '#30896a']
     const leaves = this.instanced(canopy, this.toon('#ffffff', 0.5), broad.length + 2, { color: '#34403a', width: 0.07 })
     const needles = this.instanced(cone, this.toon('#ffffff', 0.4), pines.length, { color: '#2a3f3a', width: 0.06 })
@@ -446,7 +446,7 @@ export class Town3D implements TownLayer {
     const church = new THREE.Group()
     const white = this.toon('#fbf7ee', 0.35)
     const terracotta = this.toon('#d55f3a', 0.35)
-    const gold = this.toon('#f2c14a')
+    const gold = this.toon('#fbf7ee')
     const dark = this.toon('#7a4128')
     const add = (geo: THREE.BufferGeometry, mat: THREE.Material, x: number, y: number, z: number, outline = true) => {
       const mesh = new THREE.Mesh(geo, mat)

@@ -9,12 +9,10 @@ export type LonLat = [number, number]
 
 export const site = {
   name: 'Josue Rhea',
-  // TODO: real links / handles
-  email: 'hello@josuerhea.me',
+  email: 'hi@josuerhea.me',
   socials: [
-    { label: 'Instagram', href: 'https://instagram.com/' },
-    { label: 'X', href: 'https://x.com/' },
-    { label: 'GitHub', href: 'https://github.com/' },
+    { label: 'X', href: 'https://x.com/josuerhea' },
+    { label: 'GitHub', href: 'https://github.com/JosueRhea' },
   ],
 }
 

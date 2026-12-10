@@ -26,7 +26,7 @@ const GLYPHS: Record<string, ReactNode> = {
     <g>
       <rect x="-26" y="-22" width="52" height="44" rx="12" fill="#fff" {...ink} />
       <circle r="12" fill={C.ink} />
-      <circle r="5" fill={C.yellow} />
+      <circle r="5" fill={C.red} />
       <circle cx="16" cy="-12" r="3" fill={C.ink} />
     </g>
   ),
@@ -47,7 +47,7 @@ const GLYPHS: Record<string, ReactNode> = {
     </g>
   ),
 }
-const FILLS: Record<string, string> = { Instagram: C.yellow, X: C.ink, GitHub: C.khaki, Email: C.olive }
+const FILLS: Record<string, string> = { Instagram: C.red, X: C.ink, GitHub: C.khaki, Email: C.olive }
 
 export function SayHi() {
   const links = [...site.socials, { label: 'Email', href: `mailto:${site.email}` }]
@@ -61,7 +61,7 @@ export function SayHi() {
         <div className="hi-stickers">
           {links.map((l, i) => (
             <Sticker key={l.label} width={150} rotate={[-8, 6, -4, 9][i % 4]} slap delay={i * 0.08} href={l.href} label={l.label}>
-              <Badge label={l.label.toLowerCase()} fill={FILLS[l.label] ?? C.yellow}>
+              <Badge label={l.label.toLowerCase()} fill={FILLS[l.label] ?? C.red}>
                 {GLYPHS[l.label]}
               </Badge>
             </Sticker>

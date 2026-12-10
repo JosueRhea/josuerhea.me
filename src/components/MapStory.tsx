@@ -30,7 +30,7 @@ const BOARD_PHONE = [
   { x: 0.28, y: 0.81, r: -2, d: 1 },
   { x: 0.72, y: 0.85, r: 4, d: 1 },
 ]
-const PINS = ['#d64541', '#f2e64a', '#2f5ea8', '#4f9a45', '#d64541', '#2f5ea8', '#f2e64a', '#4f9a45']
+const PINS = ['#d64541', '#e46a95', '#2f5ea8', '#4f9a45', '#d64541', '#2f5ea8', '#e46a95', '#4f9a45']
 
 export function MapStory() {
   const sectionRef = useRef<HTMLElement>(null)

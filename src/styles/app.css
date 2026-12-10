@@ -6,7 +6,7 @@
   --paper: #ffffff;
   --ink: #141412;
   --ink-2: #3b3a35;
-  --yellow: #f2e64a;
+  --red: #e8573a;
   --olive: #a29e6e;
   --khaki: #e9e7d8;
   --cream: #f4f3ec;
@@ -27,7 +27,7 @@ body {
   font-family: var(--display);
   overflow-x: clip;
 }
-::selection { background: var(--yellow); }
+::selection { background: #ffd6cc; }
 button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
 h2, p { margin: 0; }
 a { color: inherit; }
@@ -95,7 +95,7 @@ a { color: inherit; }
 .sound-toggle[aria-pressed='true'] .wave-2 { animation: wave 2.4s ease-in-out infinite; }
 @keyframes wave { 50% { opacity: 0.35; } }
 @media (prefers-reduced-motion: reduce) { .sound-toggle[aria-pressed='true'] .wave-2 { animation: none; } }
-.mark-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--yellow); box-shadow: 0 0 0 1.5px var(--ink); transition: transform 0.5s var(--ease-out); }
+.mark-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--red); box-shadow: 0 0 0 1.5px var(--ink); transition: transform 0.5s var(--ease-out); }
 .mark:hover .mark-dot { transform: translateY(-5px) scale(1.3); }
 
 /* ---------- map story ---------- */
@@ -334,7 +334,7 @@ a { color: inherit; }
   letter-spacing: -0.04em;
   line-height: 0.9;
 }
-.hi-wave { display: inline-block; color: var(--yellow); -webkit-text-stroke: 2px var(--ink); animation: spin 6s linear infinite; }
+.hi-wave { display: inline-block; color: var(--red); -webkit-text-stroke: 2px var(--ink); animation: spin 6s linear infinite; }
 .hi-note { margin-top: 30px; font-size: 26px; color: var(--ink-2); }
 .hi-stickers { display: flex; flex-wrap: wrap; justify-content: center; gap: clamp(16px, 4vw, 56px); margin-top: 7vh; }
 .foot {
@@ -344,7 +344,7 @@ a { color: inherit; }
   border-top: 1.5px dashed var(--olive);
   font-size: 15px;
 }
-.foot-top { text-decoration: underline; text-decoration-color: var(--yellow); text-decoration-thickness: 3px; text-underline-offset: 4px; }
+.foot-top { text-decoration: underline; text-decoration-color: var(--red); text-decoration-thickness: 3px; text-underline-offset: 4px; }
 
 /* ---------- phones ---------- */
 @media (max-width: 760px) {
