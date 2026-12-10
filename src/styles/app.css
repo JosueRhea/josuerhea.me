@@ -334,7 +334,6 @@ a { color: inherit; }
   letter-spacing: -0.04em;
   line-height: 0.9;
 }
-.hi-wave { display: inline-block; color: var(--red); -webkit-text-stroke: 2px var(--ink); animation: spin 6s linear infinite; }
 .hi-note { margin-top: 30px; font-size: 26px; color: var(--ink-2); }
 .hi-stickers { display: flex; flex-wrap: wrap; justify-content: center; gap: clamp(16px, 4vw, 56px); margin-top: 7vh; }
 .foot {

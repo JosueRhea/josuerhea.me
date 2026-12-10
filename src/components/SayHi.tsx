@@ -55,7 +55,7 @@ export function SayHi() {
     <>
       <section id="hi" className="hi">
         <h2 className="hi-title">
-          say hi <span className="hand hi-wave">✦</span>
+          say hi
         </h2>
         <p className="hand hi-note">tap a sticker — or drag it somewhere nicer</p>
         <div className="hi-stickers">
