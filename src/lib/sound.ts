@@ -28,7 +28,7 @@ class Sound {
   private planeOsc: OscillatorNode[] = []
   private birdsTimer = 0
   private localness = 1
-  private firstStart = 0
+  private current?: Frame
   enabled = true
 
   constructor() {
@@ -53,8 +53,6 @@ class Sound {
   }
 
   toggle() {
-    // the click that unlocked audio shouldn't also switch it straight back off
-    if (this.enabled && performance.now() - this.firstStart < 500) return listeners.forEach((fn) => fn(true))
     this.enabled = !this.enabled
     try {
       localStorage.setItem(KEY, this.enabled ? 'on' : 'off')
@@ -69,11 +67,11 @@ class Sound {
   private start() {
     if (!this.ctx) {
       this.build()
-      this.firstStart = performance.now()
     }
     const ctx = this.ctx!
     void ctx.resume()
     this.master.gain.setTargetAtTime(0.9, ctx.currentTime, 0.4)
+    if (this.current) this.frame(this.current)
   }
 
   private build() {
@@ -245,7 +243,9 @@ class Sound {
   }
 
   /** called every frame by the map */
-  frame({ near, localness, zoomSpeed, plane }: Frame) {
+  frame(state: Frame) {
+    this.current = state
+    const { near, localness, zoomSpeed, plane } = state
     this.localness = localness * near
     const ctx = this.ctx
     if (!ctx || !this.enabled) return

@@ -13,7 +13,15 @@ function Badge({ children, label, fill }: { children: ReactNode; label: string; 
         <circle cx="70" cy="66" r="60" fill={fill} {...ink} />
         <g transform="translate(70 66)">{children}</g>
         <rect x="18" y="122" width="104" height="32" rx="16" fill="#fff" {...ink} />
-        <text x="70" y="146" textAnchor="middle" fontFamily="Caveat Variable, cursive" fontSize="24" fontWeight="700" fill={C.ink}>
+        <text
+          x="70"
+          y="146"
+          textAnchor="middle"
+          fontFamily="var(--display)"
+          fontSize="21"
+          fontWeight="700"
+          fill={C.ink}
+        >
           {label}
         </text>
       </g>
@@ -31,7 +39,7 @@ const GLYPHS: Record<string, ReactNode> = {
     </g>
   ),
   X: (
-    <text y="16" textAnchor="middle" fontFamily="Fraunces Variable, serif" fontWeight="700" fontSize="52" fill="#fff">
+    <text y="16" textAnchor="middle" fontFamily="var(--display)" fontWeight="700" fontSize="52" fill="#fff">
       𝕏
     </text>
   ),
@@ -54,13 +62,11 @@ export function SayHi() {
   return (
     <>
       <section id="hi" className="hi">
-        <h2 className="hi-title">
-          say hi
-        </h2>
-        <p className="hand hi-note">tap a sticker — or drag it somewhere nicer</p>
+        <h2 className="hi-title">say hi</h2>
+        <p className="hi-note">tap a sticker — or drag it somewhere nicer</p>
         <div className="hi-stickers">
           {links.map((l, i) => (
-            <Sticker key={l.label} width={150} rotate={[-8, 6, -4, 9][i % 4]} slap delay={i * 0.08} href={l.href} label={l.label}>
+            <Sticker key={l.label} width={150} rotate={[-8, 6, -4, 9][i % 4]} delay={i * 0.08} href={l.href} label={l.label}>
               <Badge label={l.label.toLowerCase()} fill={FILLS[l.label] ?? C.red}>
                 {GLYPHS[l.label]}
               </Badge>
@@ -69,7 +75,16 @@ export function SayHi() {
         </div>
       </section>
       <footer className="foot">
-        <span>{site.name} · {new Date().getFullYear()}</span>
+        <span>
+          {site.name} · {new Date().getFullYear()}
+        </span>
+        <small className="map-credit">
+          © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>
+          {' · '}
+          <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md">Terrain by Mapzen</a>
+          {' · '}
+          <a href="https://open-meteo.com/">Weather by Open-Meteo</a>
+        </small>
         <button className="foot-top" onClick={() => scrollToTarget(0)} aria-label="Back to the top">
           back to the map ↑
         </button>

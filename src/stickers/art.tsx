@@ -100,10 +100,10 @@ export const Hello = () => {
   return (
     <Svg vb="0 0 140 140" title="Hello">
       <polygon points={pts} fill={C.red} {...ink} />
-      <text x="70" y="74" textAnchor="middle" fontFamily="Fraunces Variable, serif" fontSize="30" fill={C.ink}>
+      <text x="70" y="74" textAnchor="middle" fontFamily="var(--display)" fontSize="30" fill={C.ink}>
         Hello!
       </text>
-      <text x="70" y="94" textAnchor="middle" fontFamily="Caveat Variable, cursive" fontSize="10" fontWeight="500" letterSpacing="1" fill={C.ink}>
+      <text x="70" y="94" textAnchor="middle" fontFamily="var(--display)" fontSize="10" fontWeight="500" letterSpacing="1" fill={C.ink}>
         I'M JOSUE
       </text>
     </Svg>
@@ -117,7 +117,7 @@ export const RoundBadge = ({ text = 'LAS VEGAS · SANTA BÁRBARA · HN · ' }: {
       <circle cx="70" cy="70" r="64" fill={C.ink} />
       <path id={`c${id}`} d="M70 70 m-47 0 a47 47 0 1 1 94 0 a47 47 0 1 1 -94 0" fill="none" />
       <g className="spin-slow" style={{ transformOrigin: '70px 70px' }}>
-        <text fontFamily="Caveat Variable, cursive" fontSize="11.2" fontWeight="500" letterSpacing="2.2" fill="#fff">
+        <text fontFamily="var(--display)" fontSize="11.2" fontWeight="500" letterSpacing="2.2" fill="#fff">
           <textPath href={`#c${id}`}>{text + text}</textPath>
         </text>
       </g>
@@ -163,13 +163,13 @@ export const Stamp = ({ big = 'HN', line1 = 'LAS VEGAS · S.B.', line2 = '14.88�
       <rect x="14" y="14" width="84" height="108" fill={C.khaki} stroke={C.ink} strokeWidth={2} />
       <path d="M14 92 L38 70 L52 82 L72 60 L98 88 V122 H14Z" fill={C.olive} stroke={C.ink} strokeWidth={2} strokeLinejoin="round" />
       <circle cx="56" cy="50" r="24" fill={C.red} stroke={C.ink} strokeWidth={2} />
-      <text x="56" y="61" textAnchor="middle" fontFamily="Fraunces Variable, serif" fontSize="34" fill={C.ink}>
+      <text x="56" y="61" textAnchor="middle" fontFamily="var(--display)" fontSize="34" fill={C.ink}>
         {big}
       </text>
-      <text x="56" y="106" textAnchor="middle" fontFamily="Caveat Variable, cursive" fontSize="8.4" fontWeight="700" letterSpacing="0.6" fill="#fff">
+      <text x="56" y="106" textAnchor="middle" fontFamily="var(--display)" fontSize="8.4" fontWeight="700" letterSpacing="0.6" fill="#fff">
         {line1}
       </text>
-      <text x="56" y="116" textAnchor="middle" fontFamily="Caveat Variable, cursive" fontSize="7" fontWeight="500" fill="#fff">
+      <text x="56" y="116" textAnchor="middle" fontFamily="var(--display)" fontSize="7" fontWeight="500" fill="#fff">
         {line2}
       </text>
     </Svg>

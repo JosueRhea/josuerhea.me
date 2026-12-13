@@ -19,7 +19,7 @@ export const site = {
 export const home = {
   name: 'Las Vegas',
   region: 'Santa Bárbara, Honduras',
-  coords: [-88.0747, 14.8765] as LonLat,
+  coords: [-88.070795, 14.8746482] as LonLat,
 }
 
 export type Moment = {

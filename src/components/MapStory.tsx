@@ -1,304 +1,244 @@
-import { useEffect, useRef, type CSSProperties } from 'react'
-import { gsap, prefersReducedMotion } from '../lib/gsap'
-import { clamp, ease, lerp, range } from '../lib/math'
-import { MapEngine, computeView, loadMapData } from '../map/engine'
+import { useEffect, useRef, useCallback } from 'react'
+import { clamp, range } from '../lib/math'
 import { sound } from '../lib/sound'
-import { moments } from '../content'
-import { Postcard } from './Postcard'
+import { scrollToTarget } from '../lib/smooth'
+import { useConditions, type Conditions } from '../lib/conditions'
+import { home } from '../content'
+import type { WorldMap } from '../map/engine'
+import { Album } from './Album'
+import { Town } from './Town'
 
-// The postcards are pinned around the town (oldest first), like a board laid over the map.
-const cards = [...moments].sort((a, b) => a.date.localeCompare(b.date))
+function SkyIcon({ sky }: { sky: Conditions }) {
+  return (
+    <svg
+      width="18"
+      height="18"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden
+    >
+      {sky.fog ? (
+        <path d="M3 7h13m-9 5h14M3 17h13" />
+      ) : sky.rain || (sky.weather?.code ?? 0) >= 2 ? (
+        <>
+          <path d="M6 16a4.25 4.25 0 0 1-.4-8.48A6.25 6.25 0 0 1 17.8 9a3.5 3.5 0 0 1 0 7Z" fill="#d9e7f7" />
+          {sky.rain && <path d="m8 19-1 2m6-2-1 2m6-2-1 2" stroke="#287bac" />}
+        </>
+      ) : sky.altitude < 0 ? (
+        <path d="M20.8 14.8A9.3 9.3 0 0 1 9.2 3.2a9.1 9.1 0 1 0 11.6 11.6Z" fill="#bbcff3" />
+      ) : (
+        <g stroke="#bd6810">
+          <circle cx="12" cy="12" r="5" fill="#ffce5b" />
+          <path d="M12 1v2m0 18v2M1 12h2m18 0h2M4 4l1.5 1.5m13 13L20 20M4 20l1.5-1.5m13-13L20 4" />
+        </g>
+      )}
+    </svg>
+  )
+}
 
-// card centres as fractions of the stage, plus a tilt and a parallax depth
-const BOARD = [
-  { x: 0.16, y: 0.25, r: -6, d: 1.1 },
-  { x: 0.37, y: 0.16, r: 4, d: 0.9 },
-  { x: 0.66, y: 0.15, r: -3, d: 1 },
-  { x: 0.86, y: 0.36, r: 6, d: 1.15 },
-  { x: 0.84, y: 0.7, r: -5, d: 0.95 },
-  { x: 0.61, y: 0.82, r: 3, d: 1.05 },
-  { x: 0.36, y: 0.8, r: -4, d: 0.95 },
-  { x: 0.13, y: 0.58, r: 5, d: 1.1 },
-]
-const BOARD_PHONE = [
-  { x: 0.28, y: 0.17, r: -5, d: 1 },
-  { x: 0.73, y: 0.23, r: 4, d: 1 },
-  { x: 0.25, y: 0.36, r: 3, d: 1 },
-  { x: 0.76, y: 0.42, r: -4, d: 1 },
-  { x: 0.26, y: 0.6, r: 5, d: 1 },
-  { x: 0.74, y: 0.65, r: -3, d: 1 },
-  { x: 0.28, y: 0.81, r: -2, d: 1 },
-  { x: 0.72, y: 0.85, r: 4, d: 1 },
-]
-const PINS = ['#d64541', '#e46a95', '#2f5ea8', '#4f9a45', '#d64541', '#2f5ea8', '#e46a95', '#4f9a45']
+function Title({ sky }: { sky?: Conditions }) {
+  return (
+    <div className="intro">
+      <h1>
+        <svg
+          className="rays"
+          viewBox="0 0 54 56"
+          aria-hidden
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="5"
+          strokeLinecap="round"
+        >
+          <path d="M7 15q10 4 20 15M35 3l5 18M4 43l15 1" />
+        </svg>
+        Postcards from{' '}
+        <em>
+          home
+          <svg
+            viewBox="0 0 200 19"
+            preserveAspectRatio="none"
+            aria-hidden
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="4"
+            strokeLinecap="round"
+          >
+            <path d="M3 15Q95 -3 196 8M52 17q63 -10 120 -6" />
+          </svg>
+        </em>
+        <svg
+          className="plane"
+          viewBox="0 0 180 96"
+          aria-hidden
+          stroke="currentColor"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          fill="none"
+        >
+          <path d="M4 75C54 94 86 48 62 42C34 35 58 111 123 41" strokeDasharray="5 6" strokeWidth="2.3" />
+          <g strokeWidth="2.8">
+            <path d="M113 28 171 5 149 56 137 38Z" fill="#fffef6" />
+            <path d="m137 38 34-33-42 29 1 17 10-9" fill="#bedce2" />
+          </g>
+        </svg>
+      </h1>
+      <p>
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden>
+          <path
+            fillRule="evenodd"
+            d="M12 23C10 20 3.4 14.4 3.4 9a8.6 8.6 0 1 1 17.2 0c0 5.4-6.6 11-8.6 14Zm0-10.6a3.4 3.4 0 1 0 0-6.8 3.4 3.4 0 0 0 0 6.8Z"
+          />
+        </svg>
+        {home.name}, {home.region}
+        {sky && (
+          <span className="conditions">
+            <time dateTime={sky.instant} aria-label={`Local time in Las Vegas, Honduras, ${sky.clock}`}>
+              {sky.clock}
+            </time>
+            <SkyIcon sky={sky} />
+            {sky.weather && (
+              <span>
+                {sky.weather.temperature}°C · {sky.description}
+              </span>
+            )}
+          </span>
+        )}
+      </p>
+    </div>
+  )
+}
+
+function Compass() {
+  return (
+    <svg className="compass" viewBox="0 0 80 89" stroke="currentColor" fill="none" aria-hidden>
+      <text x="40" y="12" textAnchor="middle" stroke="none" fill="currentColor" fontSize="15" fontWeight="700">
+        N
+      </text>
+      <circle cx="40" cy="50" r="25" strokeDasharray="1 3" />
+      <circle cx="40" cy="50" r="29" />
+      <path d="M40 16v68M6 50h68M20 30l40 40M60 30 20 70" />
+      <path fill="var(--paper)" d="m40 16 5 29 29 5-29 5-5 29-5-29-29-5 29-5Z" />
+      <path fill="currentColor" d="m40 50 34 0-29-5Zm0 0v34l-5-29Zm0 0H6l29-5Z" />
+      <path fill="var(--red)" stroke="var(--red)" d="M40 16v34l5-5Z" />
+    </svg>
+  )
+}
 
 export function MapStory() {
-  const sectionRef = useRef<HTMLElement>(null)
-  const stageRef = useRef<HTMLDivElement>(null)
-  const canvasRef = useRef<HTMLCanvasElement>(null)
-  const townRef = useRef<HTMLCanvasElement>(null)
-
+  const sky = useConditions()
+  const section = useRef<HTMLElement>(null)
+  const stage = useRef<HTMLDivElement>(null)
+  const canvas = useRef<HTMLCanvasElement>(null)
+  const audio = useRef({ near: 1, localness: 1, zoomSpeed: 0, plane: { on: false, pan: 0, speed: 0 } })
+  const onPlace = useCallback((place: string) => {
+    audio.current.plane.on = !!place
+    sound.frame(audio.current)
+  }, [])
   useEffect(() => {
-    const section = sectionRef.current!
-    const stage = stageRef.current!
-    const canvas = canvasRef.current!
-    const engine = new MapEngine(canvas)
-    const reduced = prefersReducedMotion()
-    const items = Array.from(stage.querySelectorAll<HTMLElement>('.orbit-item'))
-    const hint = stage.querySelector<HTMLElement>('.scroll-hint')!
-    const backdrop = stage.querySelector<HTMLElement>('.orbit-backdrop')!
-    const closeBtn = stage.querySelector<HTMLButtonElement>('.orbit-close')!
-    const offs: (() => void)[] = []
-    const on = <K extends keyof WindowEventMap>(el: HTMLElement | Window, type: K, fn: (e: WindowEventMap[K]) => void) => {
-      el.addEventListener(type, fn as EventListener)
-      offs.push(() => el.removeEventListener(type, fn as EventListener))
-    }
-
-    let ready = false
+    const board = stage.current!
+    const area = section.current!
+    let map: WorldMap | undefined
+    let loading = false
     let alive = true
-    let town: import('../map/town3d').Town3D | null = null
-    loadMapData().then(async (d) => {
-      if (!alive) return
-      engine.setData(d)
-      // the map labels are painted on canvas, so their fonts must be loaded first
-      await Promise.all(
-        ['600 16px "Fraunces Variable"', 'italic 500 16px "Fraunces Variable"', '600 16px "Caveat Variable"'].map((f) =>
-          document.fonts?.load(f).catch(() => undefined),
-        ),
-      )
-      await document.fonts?.ready
-      // the town itself is a small 3D scene; if WebGL isn't there, the 2D painting stands in
-      try {
-        const { Town3D } = await import('../map/town3d')
-        if (!alive) return
-        const t = new Town3D(townRef.current!)
-        t.resize(stage.clientWidth, stage.clientHeight)
-        await t.build()
-        if (!alive) return t.dispose()
-        town = t
-        engine.attachTown(t)
-      } catch (err) {
-        console.warn('3D town unavailable, using the flat map', err)
+    let frame = 0
+    let last = 0
+    let timer = 0
+    const update = () => {
+      frame = 0
+      const rect = area.getBoundingClientRect()
+      const w = board.clientWidth,
+        h = board.clientHeight
+      const p = clamp(-rect.top / Math.max(1, rect.height - h))
+      if (p > 0 && !loading) {
+        loading = true
+        import('../map/engine')
+          .then(async ({ loadMapData, WorldMap }) => {
+            const data = await loadMapData()
+            if (!alive) return
+            map = new WorldMap(canvas.current!, data)
+            request()
+          })
+          .catch((err) => {
+            console.warn('World map unavailable', err)
+            loading = false
+          })
       }
-      if (!alive) return
-      ready = true
-      stage.classList.add('is-ready')
-      if (!reduced) {
-        // each card is pressed onto the board, then its pin pops in
-        gsap.fromTo(
-          stage.querySelectorAll('.orbit-pop'),
-          { scale: 1.35, y: -40, opacity: 0 },
-          { scale: 1, y: 0, opacity: 1, duration: 0.7, ease: 'back.out(1.6)', stagger: 0.09, delay: 0.3 },
-        )
-        gsap.fromTo(
-          stage.querySelectorAll('.pin'),
-          { scale: 0, y: -18 },
-          { scale: 1, y: 0, duration: 0.45, ease: 'back.out(3)', stagger: 0.09, delay: 0.75 },
-        )
+      const fade = map ? range(p, 0.15, 0.4) : 0
+      const out = map ? range(p, 0.02, 0.22) : 0
+      board.style.setProperty('--away', String(out))
+      board.style.setProperty('--world', String(fade))
+      board.style.setProperty('--zoom', String(1 - fade * 0.78))
+      board.classList.toggle('away', out === 1)
+      board.classList.toggle('atlas', fade === 1)
+      if (map && fade > 0) {
+        const homeY = map.draw(w, h, p)
+        if (homeY !== undefined) board.style.setProperty('--home-y', homeY + 'px')
       }
-    })
-
-    // postcards are laid out at their "read" size and scaled down on the board, so they stay crisp up close
-    let cardW = 520
-    const resize = () => {
-      engine.resize(stage.clientWidth, stage.clientHeight)
-      town?.resize(stage.clientWidth, stage.clientHeight)
-      cardW = Math.round(Math.min(640, engine.w * 0.9, engine.h * 0.62 * 1.5))
-      stage.style.setProperty('--card-w', `${cardW}px`)
+      const state = audio.current
+      state.near = clamp(rect.bottom / h)
+      state.localness = 1 - fade
+      state.zoomSpeed = Math.abs(last - p)
+      if (out) state.plane.on = false
+      sound.frame(state)
+      last = p
+      clearTimeout(timer)
+      timer = window.setTimeout(() => {
+        state.zoomSpeed = 0
+        sound.frame(state)
+      }, 110)
     }
-    resize()
-    const ro = new ResizeObserver(resize)
-    ro.observe(stage)
-
-    const mouse = { x: 0, y: 0, sx: 0, sy: 0 }
-    on(window, 'pointermove', (e) => {
-      mouse.x = e.clientX / window.innerWidth - 0.5
-      mouse.y = e.clientY / window.innerHeight - 0.5
-    })
-
-    // hovering a place on the map calls in the little banner plane
-    const ptr = { x: 0, y: 0, inside: false, overCard: false }
-    let lastPlace: string | null = null
-    const track = (e: PointerEvent) => {
-      const r = stage.getBoundingClientRect()
-      ptr.x = e.clientX - r.left
-      ptr.y = e.clientY - r.top
-      ptr.inside = true
-      ptr.overCard = !!(e.target as Element | null)?.closest?.('.orbit-card, .orbit-close')
+    const request = () => {
+      if (!frame) frame = requestAnimationFrame(update)
     }
-    on(stage, 'pointermove', track)
-    on(stage, 'pointerdown', track)
-    on(stage, 'pointerleave', () => (ptr.inside = false))
-
-    /* ---------- click a card to unpin it, bring it up and read the back ---------- */
-    const state = items.map(() => ({ f: 0, flipped: false }))
-    let focused = -1
-    let focusP = 0
-    let hovered = -1
-    let p = 0
-
-    const setFlip = (i: number, flipped: boolean, delay = 0) => {
-      const st = state[i]
-      if (st.flipped === flipped) return
-      st.flipped = flipped
-      const card = items[i].querySelector<HTMLElement>('.pc')!
-      card.setAttribute('aria-pressed', String(flipped))
-      sound.ui('flip', delay)
-      gsap.to(card.querySelector('.pc-inner'), { rotationY: flipped ? 180 : 0, duration: reduced ? 0 : 0.9, delay: reduced ? 0 : delay, ease: 'back.out(1.2)', overwrite: true })
-    }
-    const close = () => {
-      if (focused < 0) return
-      const i = focused
-      focused = -1
-      stage.classList.remove('has-focus')
-      sound.ui('close')
-      items[i].classList.remove('is-open', 'is-crisp')
-      setFlip(i, false)
-      gsap.to(state[i], { f: 0, duration: reduced ? 0 : 0.75, ease: 'power3.inOut', overwrite: true })
-    }
-    const open = (i: number) => {
-      if (focused === i) return setFlip(i, !state[i].flipped)
-      close()
-      focused = i
-      focusP = p
-      stage.classList.add('has-focus')
-      sound.ui('open')
-      items[i].classList.add('is-open')
-      gsap.to(state[i], {
-        f: 1,
-        duration: reduced ? 0 : 0.85,
-        ease: 'power3.inOut',
-        overwrite: true,
-        // once it has landed, let the browser re-rasterize it at full size
-        onComplete: () => {
-          if (focused === i) items[i].classList.add('is-crisp')
-        },
-      })
-      setFlip(i, true, 0.3)
-    }
-
-    items.forEach((el, i) => {
-      const card = el.querySelector<HTMLElement>('.pc')!
-      gsap.set(card, { transformPerspective: 1400 })
-      on(card, 'click', () => open(i))
-      on(el, 'pointerenter', () => {
-        hovered = i
-        if (focused < 0) sound.ui('tick')
-      })
-      on(el, 'pointerleave', () => {
-        if (hovered === i) hovered = -1
-      })
-    })
-    on(backdrop, 'click', close)
-    on(closeBtn, 'click', close)
-    on(window, 'keydown', (e) => {
-      if (e.key === 'Escape') close()
-    })
-
-    const tick = (time: number) => {
-      const rect = section.getBoundingClientRect()
-      const vh = window.innerHeight
-      if (rect.bottom < -50 || rect.top > vh + 50) {
-        sound.frame({ near: 0, localness: 0, zoomSpeed: 0, plane: { on: false, pan: 0, speed: 0 } })
-        return
-      }
-      const target = clamp(-rect.top / (rect.height - vh))
-      const prevP = p
-      p = Math.abs(target - p) < 0.0002 ? target : lerp(p, target, reduced ? 1 : 0.3)
-      if (focused >= 0 && Math.abs(target - focusP) > 0.012) close() // scrolling puts it back
-
-      const w = engine.w
-      const h = engine.h
-      const v = computeView(p, w, h)
-      mouse.sx = lerp(mouse.sx, mouse.x, 0.05)
-      mouse.sy = lerp(mouse.sy, mouse.y, 0.05)
-      v.tx -= mouse.sx * 20
-      v.ty -= mouse.sy * 12
-
-      engine.apply(v)
-      if (ready) engine.render(v, time)
-      const place = ready && town && ptr.inside && !ptr.overCard && focused < 0 && v.localness > 0.97 ? town.pick(ptr.x, ptr.y) : null
-      if (place && place.id !== lastPlace) sound.ui('chime')
-      lastPlace = place?.id ?? null
-      town?.setHover(place)
-      // how far the visible map reaches: fades the ambience out as you scroll past it
-      const near = clamp(rect.bottom / vh)
-      sound.frame({ near, localness: v.localness, zoomSpeed: Math.abs(p - prevP), plane: town?.planeInfo() ?? { on: false, pan: 0, speed: 0 } })
-
-      // the board: cards sit on their spots; scrolling scatters them off the edges
-      const narrow = w < 700
-      const board = narrow ? BOARD_PHONE : BOARD
-      const boardW = narrow ? 128 : clamp(w * 0.15, 180, 230)
-      const out = ease.inOutCubic(range(p, 0.015, 0.13))
-      const spread = 1 + out * 1.5
-      const fade = 1 - range(p, 0.07, 0.13)
-      let maxF = 0
-      items.forEach((el, i) => {
-        const b = board[i % board.length]
-        const f = state[i].f
-        maxF = Math.max(maxF, f)
-        const bx = w / 2 + (b.x - 0.5) * w * spread - mouse.sx * 46 * b.d
-        const by = h / 2 + (b.y - 0.5) * h * spread - mouse.sy * 30 * b.d
-        const s0 = ((boardW * (narrow ? 1 : b.d)) / cardW) * (1 + out * 0.5) * (hovered === i && f === 0 ? 1.06 : 1)
-        const x = lerp(bx, w / 2, f)
-        const y = lerp(by, h / 2, f)
-        const s = lerp(s0, 1, f)
-        const r = b.r * (1 - f)
-        el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) rotate(${r.toFixed(2)}deg) scale(${s.toFixed(4)})`
-        // only touch styles that changed: keeps the cards on cached GPU layers
-        const z = f > 0.001 ? '300' : hovered === i ? '200' : String(10 + i)
-        if (el.style.zIndex !== z) el.style.zIndex = z
-        const o = Math.max(fade, f).toFixed(3)
-        if (el.style.opacity !== o) el.style.opacity = o
-        const vis = Number(o) <= 0.01 ? 'hidden' : 'visible'
-        if (el.style.visibility !== vis) el.style.visibility = vis
-      })
-      const bo = maxF.toFixed(3)
-      if (backdrop.style.opacity !== bo) backdrop.style.opacity = bo
-      const bv = maxF > 0.001 ? 'visible' : 'hidden'
-      if (backdrop.style.visibility !== bv) backdrop.style.visibility = bv
-
-      hint.style.opacity = String((1 - range(p, 0, 0.03)) * (1 - maxF))
-    }
-    gsap.ticker.add(tick)
-
+    const ro = new ResizeObserver(request)
+    ro.observe(board)
+    window.addEventListener('scroll', request, { passive: true })
+    update()
+    board.classList.add('is-ready')
     return () => {
       alive = false
-      gsap.ticker.remove(tick)
+      window.removeEventListener('scroll', request)
       ro.disconnect()
-      town?.dispose()
-      offs.forEach((off) => off())
+      cancelAnimationFrame(frame)
+      clearTimeout(timer)
     }
   }, [])
-
   return (
-    <section ref={sectionRef} id="map" className="story" aria-label="A map of my hometown, with postcards pinned around it, that zooms out to the whole world">
-      <div ref={stageRef} className="story-stage">
-        <canvas ref={townRef} className="story-canvas" aria-hidden />
-        <canvas ref={canvasRef} className="story-canvas" aria-hidden />
-        <div className="orbit">
-          <div className="orbit-backdrop" aria-hidden />
-          {cards.map((m, i) => (
-            <div key={m.card} className="orbit-item">
-              <div className="orbit-pop">
-                <div className="orbit-card" style={{ '--pin': PINS[i % PINS.length], '--sway-delay': `${-i * 0.7}s` } as CSSProperties}>
-                  <span className="pin" aria-hidden />
-                  <div className="pc-sway">
-                    <Postcard m={m} />
-                  </div>
-                </div>
-              </div>
-            </div>
-          ))}
-          <button type="button" className="orbit-close" aria-label="Pin the postcard back">
-            ×
-          </button>
-        </div>
-        <div className="scroll-hint" aria-hidden>
-          <svg viewBox="0 0 24 24" width="20" height="20">
-            <path d="M12 4 V19 M6 13 L12 19 L18 13" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+    <section id="map" className="story" ref={section} aria-label="A map of home and postcards from Honduras">
+      <div className="story-stage" ref={stage}>
+        <canvas className="world" ref={canvas} aria-hidden />
+        <button
+          className="home-label"
+          onClick={() => scrollToTarget(0)}
+          aria-label="Return to the town of Las Vegas, Honduras"
+        >
+          {home.name}, Honduras
+        </button>
+        <Title sky={sky} />
+        <Town onPlace={onPlace} sky={sky} />
+        <Album />
+        <button
+          className="scroll-hint"
+          type="button"
+          onClick={() => scrollToTarget(section.current!.offsetHeight - stage.current!.clientHeight)}
+        >
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden>
+            <path
+              d="M12 3V20M5 13l7 7 7-7"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
           </svg>
-        </div>
+          Scroll to zoom out
+        </button>
+        <Compass />
       </div>
     </section>
   )

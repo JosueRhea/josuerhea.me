@@ -1,19 +1,27 @@
-import { useId } from 'react'
+import { useId, useState } from 'react'
+import { sound } from '../lib/sound'
 import type { Moment } from '../content'
 
 const MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC']
 
 /** A two-sided postcard: the photo on the front, a handwritten note on the back. */
 export function Postcard({ m }: { m: Moment }) {
+  const [back, setBack] = useState(false)
   return (
-    <button type="button" className="pc" aria-pressed="false" aria-label={`Postcard: ${m.caption}. On the back: ${m.note}`}>
+    <button
+      type="button"
+      className="pc"
+      onClick={() => {
+        setBack(!back)
+        sound.ui('flip')
+      }}
+      aria-pressed={back}
+      aria-label={`Postcard: ${m.caption}. On the back: ${m.note}`}
+    >
       <span className="pc-inner">
         <span className="pc-face pc-front">
           <img src={m.card} alt="" width={1200} height={800} decoding="async" draggable={false} />
           <span className="hand pc-label">{m.caption}</span>
-          <span className="pc-turn" aria-hidden>
-            ↻
-          </span>
         </span>
 
         <span className="pc-face pc-back" aria-hidden>
